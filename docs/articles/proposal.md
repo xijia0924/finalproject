@@ -94,3 +94,10 @@ uncertainty and limitations.
 The overall goal is to produce a reproducible and clearly documented
 public health data analysis using the tools and methods introduced in
 BST260.
+
+## AI Disclosure
+
+Model: ChatGPT 6
+
+Prompt: Help me refine my research questions and improve statistical
+methods.
