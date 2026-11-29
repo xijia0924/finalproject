@@ -59,3 +59,9 @@ Reported outbreaks may not represent the true burden of waterborne disease becau
 The final project will include a valid R package and a publicly accessible pkgdown website. I plan to develop two separate vignettes, one for each dataset. Each vignette will document data provenance, describe the variables and analytical objectives, present descriptive statistics and visualizations, and report findings with a discussion of uncertainty and limitations.
 
 The overall goal is to produce a reproducible and clearly documented public health data analysis using the tools and methods introduced in BST260.
+
+## AI Disclosure
+
+Model: ChatGPT 6
+
+Prompt: Help me refine my research questions and improve statistical methods.
