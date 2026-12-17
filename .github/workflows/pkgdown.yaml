@@ -33,6 +33,9 @@ jobs:
             any::quarto
           needs: website
 
+      - name: Install package
+        run: R CMD INSTALL .
+
       - name: Build website
         run: Rscript -e 'pkgdown::build_site(quiet = FALSE)'
 
