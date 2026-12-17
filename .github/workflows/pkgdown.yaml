@@ -34,7 +34,7 @@ jobs:
           needs: website
 
       - name: Build website
-        run: Rscript -e 'pkgdown::build_site()'
+        run: Rscript -e 'pkgdown::build_site(quiet = FALSE)'
 
       - name: Publish docs
         run: |
