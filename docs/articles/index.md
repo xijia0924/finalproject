@@ -1,10 +1,14 @@
 # Articles
 
-### All vignettes
+### Public Health Analyses
 
-- [Instructions for BST260 projects,
-  2026](https://github.com/vjcitn/bst260project-template/articles/instructions.md):
+- [BMI and Elevated Blood Pressure in
+  NHANES](https://xijia0924.github.io/finalproject/articles/nhanes.md):
+- [Temporal and Geographic Patterns of Waterborne Disease Outbreaks in
+  the United
+  States](https://xijia0924.github.io/finalproject/articles/waterborne.md):
+
+### Project Proposal
+
 - [BST260 Final Project
-  Proposal](https://github.com/vjcitn/bst260project-template/articles/proposal.md):
-- [Stubs for BST260 projects,
-  2026](https://github.com/vjcitn/bst260project-template/articles/stubs.md):
+  Proposal](https://xijia0924.github.io/finalproject/articles/proposal.md):

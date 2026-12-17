@@ -3,6 +3,7 @@ title: "BST260 Final Project Proposal"
 author: "Jia Xi"
 date: "2026-11-18"
 format: html
+bibliography: refs.bib
 ---
 
 To: BST260 Teaching Team, Fall 2026
@@ -18,7 +19,7 @@ For my BST260 final project, I plan to investigate two public health topics usin
 
 ### Data Source
 
-The first analysis will use data from the National Health and Nutrition Examination Survey (NHANES), conducted by the National Center for Health Statistics at the CDC.
+The first analysis will use data from the National Health and Nutrition Examination Survey (NHANES), conducted by the National Center for Health Statistics at the CDC. Previous research using NHANES data found a positive association between BMI and hypertension [@Zhang2024]. This motivates my investigation of the relationship between BMI and blood pressure across different demographic groups.
 
 ### Research Questions
 
@@ -26,7 +27,7 @@ I am interested in examining how BMI, age, and sex are associated with hypertens
 
 ### Proposed Methods
 
-I will first examine the structure of the dataset, identify relevant variables, and summarize missing values. Descriptive statistics and visualizations will be used to explore distributions of BMI, age, and blood pressure measurements.
+I will first examine the structure of the dataset and summarize missing values. Descriptive statistics and visualizations will be used to explore distributions of BMI, age, and blood pressure measurements.
 
 I plan to compare hypertension prevalence across demographic groups and use logistic regression to examine associations between hypertension and selected predictors, provided that an appropriate hypertension outcome can be constructed from the available variables. I will report effect estimates and uncertainty measures and consider the implications of the NHANES survey design.
 
@@ -38,7 +39,7 @@ Because NHANES is observational and cross sectional, the analysis cannot establi
 
 ### Data Source
 
-The second analysis will use the CDC waterborne illness dataset. I will document the original data source, coverage, variable definitions, and any relevant reporting limitations.
+The second analysis will use the CDC waterborne illness dataset. I will document the original data source, coverage, variable definitions, and any relevant reporting limitations. Previous CDC research has examined disease outbreaks related to drinking water in the United States [@Kunz2024]. This motivates my investigation of how reported waterborne disease outbreaks vary over time and across states.
 
 ### Research Questions
 
@@ -59,6 +60,11 @@ Reported outbreaks may not represent the true burden of waterborne disease becau
 The final project will include a valid R package and a publicly accessible pkgdown website. I plan to develop two separate vignettes, one for each dataset. Each vignette will document data provenance, describe the variables and analytical objectives, present descriptive statistics and visualizations, and report findings with a discussion of uncertainty and limitations.
 
 The overall goal is to produce a reproducible and clearly documented public health data analysis using the tools and methods introduced in BST260.
+
+## References
+
+::: {#refs}
+:::
 
 ## AI Disclosure
 

@@ -1,4 +1,28 @@
-url: https://github.com/vjcitn/bst260project-template
+url: https://xijia0924.github.io/finalproject/
+
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [home, articles, reference]
+    right: [github]
+  components:
+    articles:
+      text: Analyses
+      menu:
+        - text: BMI and Elevated Blood Pressure
+          href: articles/nhanes.html
+        - text: Waterborne Disease Outbreaks
+          href: articles/waterborne.html
+        - text: Project Proposal
+          href: articles/proposal.html
+
+articles:
+  - title: Public Health Analyses
+    contents:
+      - nhanes
+      - waterborne
+  - title: Project Proposal
+    contents:
+      - proposal

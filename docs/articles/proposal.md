@@ -18,7 +18,11 @@ package and its pkgdown website.
 
 The first analysis will use data from the National Health and Nutrition
 Examination Survey (NHANES), conducted by the National Center for Health
-Statistics at the CDC.
+Statistics at the CDC. Previous research using NHANES data found a
+positive association between BMI and hypertension ([Zhang et al.
+2024](#ref-Zhang2024)). This motivates my investigation of the
+relationship between BMI and blood pressure across different demographic
+groups.
 
 ### Research Questions
 
@@ -30,10 +34,9 @@ age and sex.
 
 ### Proposed Methods
 
-I will first examine the structure of the dataset, identify relevant
-variables, and summarize missing values. Descriptive statistics and
-visualizations will be used to explore distributions of BMI, age, and
-blood pressure measurements.
+I will first examine the structure of the dataset and summarize missing
+values. Descriptive statistics and visualizations will be used to
+explore distributions of BMI, age, and blood pressure measurements.
 
 I plan to compare hypertension prevalence across demographic groups and
 use logistic regression to examine associations between hypertension and
@@ -54,7 +57,10 @@ may also affect interpretation.
 
 The second analysis will use the CDC waterborne illness dataset. I will
 document the original data source, coverage, variable definitions, and
-any relevant reporting limitations.
+any relevant reporting limitations. Previous CDC research has examined
+disease outbreaks related to drinking water in the United States ([Kunz
+et al. 2024](#ref-Kunz2024)). This motivates my investigation of how
+reported waterborne disease outbreaks vary over time and across states.
 
 ### Research Questions
 
@@ -94,6 +100,19 @@ uncertainty and limitations.
 The overall goal is to produce a reproducible and clearly documented
 public health data analysis using the tools and methods introduced in
 BST260.
+
+## References
+
+Kunz, Jasen M., Hannah Lawinger, Shanna Miko, et al. 2024. “Surveillance
+of Waterborne Disease Outbreaks Associated with Drinking Water – United
+States, 2015–2020.” *MMWR Surveillance Summaries* 73 (1): 1–23.
+<https://www.cdc.gov/mmwr/volumes/73/ss/ss7301a1.htm>.
+
+Zhang, Xueliang, Yan Nie, Dan Li, and Chunhua Zhou. 2024. “Association
+Between Anthropometric Indices and Hypertension: Identifying Optimal
+Cutoff Points for u.s. Adults Across Different Populations.” *Frontiers
+in Pharmacology* 15: 1503059.
+<https://doi.org/10.3389/fphar.2024.1503059>.
 
 ## AI Disclosure
 

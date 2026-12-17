@@ -1,0 +1,430 @@
+---
+title: "Temporal and Geographic Patterns of Waterborne Disease Outbreaks in the United States"
+author: "Jia Xi"
+format:
+  html:
+    code-fold: true
+bibliography: refs.bib
+execute:
+  message: false
+---
+
+## Introduction
+
+Waterborne disease outbreaks remain a public health concern in the United States. Previous surveillance studies have examined outbreaks associated with drinking water and their implications for public health [@Kunz2024]. Understanding how outbreaks vary across time, geographic regions, and water exposure categories may help inform prevention efforts.
+
+This analysis addresses three questions:
+
+1. How do reported waterborne disease outbreaks vary over time and across geographic regions?
+2. How does seasonality differ across water exposure categories?
+3. How do outbreak sizes differ across exposure categories, and how sensitive are these comparisons to the largest reported outbreak?
+
+## Data Source
+
+The data come from the Centers for Disease Control and Prevention (CDC) National Outbreak Reporting System (NORS). The dataset was introduced in BST260 and is distributed as the waterborne dataset in the finalproject package.
+
+
+The original dataset contains 66,713 records covering several modes of disease transmission. This analysis focuses on waterborne outbreaks reported between 1971 and 2023.
+
+The unit of analysis is an outbreak record rather than an individual illness.
+
+## Data Preparation
+
+```{r}
+#| message: false
+
+library(dplyr)
+library(ggplot2)
+library(dplyr)
+library(ggplot2)
+
+data(waterborne, package = "finalproject")
+
+length(waterborne)
+
+table(sapply(waterborne, function(x) x$primary_mode))
+```
+
+Although the dataset is named waterborne, it includes outbreaks associated with several transmission modes. Of the 66,713 records, 3,106 are classified as waterborne.
+
+```{r}
+water <- Filter(function(x) x$primary_mode == "Water",
+                waterborne)
+
+water_df <- bind_rows(water)
+
+dim(water_df)
+
+length(unique(water_df$`:id`))
+```
+
+The original data are stored as a list, with different fields available for different records. Converting the list into a tidy data frame allows each outbreak record to occupy one row and each variable to occupy one column.
+
+The resulting dataset contains 3,106 records and 19 variables, with no duplicated record IDs.
+
+```{r}
+water_df <- water_df |>
+  mutate(
+    year = as.integer(year),
+    month = as.integer(month),
+    illnesses = as.numeric(illnesses),
+    deaths = as.numeric(deaths),
+    hospitalizations = as.numeric(hospitalizations)
+  )
+
+colSums(is.na(water_df))
+```
+
+Year, month, state, water exposure, and the number of illnesses have no missing values. However, 303 records have missing death counts and 868 have missing hospitalization counts.
+
+Because hospitalization and death counts are incomplete, the analysis focuses on reported illnesses. Missing values are not treated as zeros.
+
+## Variable Definitions
+
+The main exposure variable is water_exposure, which identifies the type of water associated with each outbreak. Outbreak size is measured by the number of reported illnesses, a discrete numerical variable.
+
+Year and month describe the timing of the earliest reported illness onset. State describes the location of exposure.
+
+```{r}
+water_df <- water_df |>
+  mutate(
+    date = as.Date(paste(year, month, 1, sep = "-"))
+  )
+```
+
+Since the exact day is unavailable, the first day of each month is used to construct a Date variable. This is a representation of the available monthly information rather than the actual onset date.
+
+```{r}
+state_info <- data.frame(
+  state = state.name,
+  region = state.region,
+  division = state.division
+)
+
+water_df <- water_df |>
+  left_join(state_info, by = "state")
+
+table(water_df$region, useNA = "ifany")
+```
+
+Geographic regions and divisions are assigned using the state information available in R. A total of 27 records cannot be matched to one of the 50 states. These records are retained in the overall analysis but excluded from regional comparisons.
+
+```{r}
+water_main <- water_df |>
+  filter(water_exposure %in% c(
+    "Drinking water",
+    "Recreational water -- treated",
+    "Recreational water -- untreated"
+  ))
+
+table(water_main$water_exposure)
+```
+
+Comparisons across exposure categories focus on the three most common single exposure categories: drinking water, treated recreational water, and untreated recreational water.
+
+Together, these categories account for 2,702 records, or 87.0% of the waterborne dataset. Records with other, undetermined, or multiple exposure categories are retained in the overall analysis.
+
+Year and geographic location may influence both exposure patterns and outbreak characteristics. The following comparisons are descriptive and do not estimate causal effects adjusted for these factors.
+
+## Descriptive Statistics
+
+```{r}
+summary(water_df[, c("year", "month", "illnesses",
+                     "deaths", "hospitalizations")])
+```
+
+The median number of illnesses per outbreak is 9, while the mean is 210.8. The number of illnesses ranges from 2 to 403,000, indicating substantial variation in outbreak size.
+
+```{r}
+water_df |>
+  count(water_exposure) |>
+  mutate(percentage = 100 * n / sum(n)) |>
+  arrange(desc(n))
+```
+
+Drinking water is the most common single exposure category, accounting for 40.4% of records, followed by treated recreational water (34.9%) and untreated recreational water (11.6%).
+
+```{r}
+ggplot(water_df, aes(x = illnesses)) +
+  geom_histogram(bins = 30, fill = "steelblue",
+                 color = "white") +
+  scale_x_log10() +
+  labs(
+    title = "Distribution of outbreak sizes",
+    x = "Number of illnesses (log scale)",
+    y = "Number of outbreaks"
+  ) +
+  theme_minimal()
+```
+
+A logarithmic scale is used to display the wide range of outbreak sizes. Most outbreaks involve relatively few illnesses, while a small number involve thousands of illnesses.
+
+## Temporal Patterns
+
+```{r}
+annual <- water_df |>
+  count(year)
+
+ggplot(annual, aes(x = year, y = n)) +
+  geom_line(color = "steelblue") +
+  geom_point(size = 1.5) +
+  labs(
+    title = "Annual reported waterborne outbreaks",
+    x = "Year",
+    y = "Number of outbreaks"
+  ) +
+  theme_minimal()
+```
+
+The annual number of reported outbreaks varies considerably over the study period. Higher counts are observed in several recent years, with the highest annual count occurring in 2018.
+
+A decrease is observed in 2020, followed by an increase in subsequent years. These changes may reflect differences in surveillance, and reporting practices rather than changes in disease incidence alone.
+
+## Seasonal Patterns
+
+```{r}
+monthly <- water_df |>
+  count(month) |>
+  mutate(
+    month_name = factor(month.abb[month],
+                        levels = month.abb)
+  )
+
+ggplot(monthly, aes(x = month_name, y = n)) +
+  geom_col(fill = "steelblue") +
+  labs(
+    title = "Waterborne outbreaks by month",
+    x = "Month",
+    y = "Number of outbreaks"
+  ) +
+  theme_minimal()
+```
+
+Reported outbreaks are more common during the summer months. July has the highest number of reported outbreaks, with 624 records.
+
+A total of 1,487 outbreaks occur between June and August, accounting for 47.9% of all waterborne outbreak records.
+
+## Seasonality by Water Exposure
+
+The overall monthly distribution may conceal differences across water exposure categories. To examine these differences, monthly proportions are calculated separately within each exposure group.
+
+```{r}
+monthly_exposure <- water_main |>
+  mutate(month_name = factor(month.abb[month],
+                             levels = month.abb)) |>
+  count(water_exposure, month_name, .drop = FALSE) |>
+  group_by(water_exposure) |>
+  mutate(percentage = 100 * n / sum(n)) |>
+  ungroup()
+
+ggplot(monthly_exposure,
+       aes(x = month_name, y = percentage,
+           fill = water_exposure)) +
+  geom_col() +
+  facet_wrap(~ water_exposure, ncol = 1) +
+  labs(
+    title = "Monthly distribution by water exposure",
+    x = "Month",
+    y = "Percentage of outbreaks"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+All three exposure categories show higher proportions of outbreaks during the summer. However, the seasonal concentration is much stronger for untreated recreational water.
+
+```{r}
+water_main |>
+  group_by(water_exposure) |>
+  summarise(
+    n = n(),
+    summer = sum(month %in% c(6, 7, 8)),
+    summer_pct = 100 * summer / n
+  )
+```
+
+Approximately 84.8% of untreated recreational water outbreaks occur between June and August, compared with 45.7% of treated recreational water outbreaks and 40.5% of drinking water outbreaks.
+
+Nearly half of all untreated recreational water outbreaks occur in July alone. Increased recreational water use during warmer months may contribute to this pattern, although information on the number of people exposed is unavailable.
+
+## Geographic Patterns
+
+```{r}
+regional <- water_df |>
+  filter(!is.na(region)) |>
+  count(region)
+
+ggplot(regional, aes(x = region, y = n)) +
+  geom_col(fill = "steelblue") +
+  labs(
+    title = "Reported outbreaks by geographic region",
+    x = "Region",
+    y = "Number of outbreaks"
+  ) +
+  theme_minimal()
+```
+
+Regional comparisons are based on the 3,079 records that can be matched to one of the 50 states.
+
+To examine geographic variation in more detail, the four regions are further divided into nine geographic divisions.
+
+```{r}
+division_counts <- water_df |>
+  filter(!is.na(division)) |>
+  count(division) |>
+  arrange(desc(n))
+
+division_counts
+
+ggplot(division_counts,
+       aes(x = reorder(division, n), y = n)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Reported outbreaks by geographic division",
+    x = "Division",
+    y = "Number of outbreaks"
+  ) +
+  theme_minimal()
+```
+
+The South Atlantic and East North Central divisions have the highest numbers of reported outbreaks, with 593 and 583 records, respectively.
+
+The East South Central division has the lowest count, with 110 records.
+
+These differences describe the geographic distribution of reported outbreaks. They should not be interpreted as differences in disease risk because population size and water exposure frequency may vary across regions.
+
+## Outbreak Size by Water Exposure
+
+```{r}
+water_main |>
+  group_by(water_exposure) |>
+  summarise(
+    n = n(),
+    total_illnesses = sum(illnesses),
+    mean_illnesses = mean(illnesses),
+    median_illnesses = median(illnesses),
+    IQR_illnesses = IQR(illnesses)
+  )
+```
+
+Drinking water outbreaks have a mean size of approximately 467 illnesses, compared with 44.5 for treated recreational water and 40.9 for untreated recreational water.
+
+The differences in median outbreak size are smaller. The median is 14 illnesses for drinking water, 8 for treated recreational water, and 10 for untreated recreational water.
+
+```{r}
+ggplot(water_main,
+       aes(x = water_exposure, y = illnesses,
+           fill = water_exposure)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  coord_flip() +
+  labs(
+    title = "Outbreak size by water exposure",
+    x = "Water exposure",
+    y = "Number of illnesses (log scale)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+The distributions overlap considerably, although drinking water outbreaks have a higher median and a larger interquartile range on the original scale.
+
+The large difference between the mean and median suggests that extreme outbreaks may strongly influence comparisons based on the mean.
+
+## Sensitivity Analysis
+
+The largest outbreak is examined separately to understand its influence on the descriptive statistics.
+
+```{r}
+water_df |>
+  arrange(desc(illnesses)) |>
+  select(year, month, state, water_exposure,
+         water_type, etiology, illnesses) |>
+  head(10)
+```
+
+The largest recorded outbreak occurred in Wisconsin in March 1993. It was associated with drinking water and Cryptosporidium parvum, with 403,000 reported illnesses.
+
+This single record accounts for approximately 61.6% of all illnesses in the dataset.
+
+```{r}
+size_summary <- function(x) {
+  x |>
+    summarise(
+      n = n(),
+      total = sum(illnesses),
+      mean = mean(illnesses),
+      median = median(illnesses)
+    )
+}
+
+size_summary(water_df)
+
+water_sens <- water_df |>
+  filter(illnesses != max(illnesses))
+
+size_summary(water_sens)
+```
+
+After excluding the largest outbreak, the mean outbreak size decreases from 210.8 to 81.0 illnesses, while the median remains unchanged at 9.
+
+The largest outbreak is retained in the primary analysis because its size alone does not indicate a data error. The exclusion is used only to evaluate the sensitivity of the results.
+
+```{r}
+water_main |>
+  filter(illnesses != max(illnesses)) |>
+  group_by(water_exposure) |>
+  summarise(
+    n = n(),
+    mean_illnesses = mean(illnesses),
+    median_illnesses = median(illnesses)
+  )
+```
+
+After excluding the largest outbreak, the mean size of drinking water outbreaks decreases to approximately 146 illnesses, while its median remains at 14.
+
+Although drinking water outbreaks still have a higher mean size than the two recreational water categories, the difference is substantially smaller.
+
+These results demonstrate the sensitivity of the mean to extreme observations and the value of reporting both the mean and median when describing outbreak sizes.
+
+## Discussion
+
+This analysis identifies several patterns in reported waterborne disease outbreaks between 1971 and 2023.
+
+First, outbreaks are more common during the summer, particularly those associated with untreated recreational water. More than 80% of outbreaks in this exposure category occur between June and August.
+
+Second, reported outbreak counts vary across geographic regions. The South Atlantic and East North Central divisions have the highest counts, although these differences cannot be interpreted as differences in population risk.
+
+Third, drinking water outbreaks tend to involve more reported illnesses than recreational water outbreaks. However, the sensitivity analysis shows that a single exceptionally large outbreak accounts for much of the difference in mean outbreak size.
+
+Together, these findings illustrate the importance of examining both outbreak frequency and outbreak size when describing waterborne disease patterns.
+
+## Limitations and Future Directions
+
+Several limitations should be considered. Outbreak reporting is voluntary, and not all outbreaks are identified or reported. Changes in surveillance systems and reporting practices over the study period may affect comparisons across years.
+
+Population size and the number of people exposed to different water sources are unavailable. Therefore, the results describe reported outbreak counts and proportions rather than incidence rates.
+
+Some records contain multiple or undetermined water exposures. Restricting exposure comparisons to the three most common single exposure categories improves interpretability but excludes some outbreaks.
+
+Hospitalization and death information is incomplete, limiting comparisons of health outcomes beyond the number of reported illnesses.
+
+Future analyses could incorporate population data, recreational water use, climate information, and changes in surveillance practices. Examining seasonal patterns separately across geographic regions and time periods may also help explain the observed differences.
+
+## Conclusion
+
+Reported waterborne disease outbreaks show substantial temporal, geographic, and exposure variation. Untreated recreational water outbreaks have the strongest seasonal concentration, while drinking water outbreaks have larger average outbreak sizes.
+
+The sensitivity analysis highlights the importance of considering extreme observations and using robust descriptive statistics when interpreting outbreak surveillance data.
+
+## References
+
+::: {#refs}
+:::
+
+## AI Disclosure
+
+Model: ChatGPT 6.
+
+AI assistance was used to revise R code, interpret statistical outputs, and revise the vignette. 
