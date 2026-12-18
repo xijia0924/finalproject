@@ -35,8 +35,7 @@ The unit of analysis is an outbreak record rather than an individual illness.
 
 library(dplyr)
 library(ggplot2)
-library(dplyr)
-library(ggplot2)
+
 
 data(waterborne, package = "finalproject")
 
