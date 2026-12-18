@@ -457,8 +457,7 @@ adjusting for age and sex, each unit increase in BMI is associated with
 2.3% higher odds of elevated blood pressure. After adjustment, the odds
 increase by 2.6% (OR = 1.026, 95% CI: 1.016 to 1.037). The confidence
 interval does not include 1. Older age and male sex are also associated
-with higher odds of elevated blood pressure. Older age and male sex are
-also associated with higher odds of elevated blood pressure.
+with higher odds of elevated blood pressure.
 
 ## Sensitivity Analysis
 

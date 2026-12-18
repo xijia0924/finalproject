@@ -39,8 +39,7 @@ Code
 
 library(dplyr)
 library(ggplot2)
-library(dplyr)
-library(ggplot2)
+
 
 data(waterborne, package = "finalproject")
 
